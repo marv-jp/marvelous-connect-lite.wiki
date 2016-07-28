@@ -344,7 +344,7 @@ SELECT * FROM application_user WHERE application_id = 'xxxxx' AND application_wo
 
 #### ①ゲーム内ユーザの登録
 
-![](/download/attachments/29827014/%E3%83%A6%E3%83%BC%E3%82%B6%E7%99%BB%E9%8C%B2%E3%83%BB%E8%AA%8D%E8%A8%BC01.JPG?version=1&modificationDate=1468215978493)
+![](wiki/images/%E3%83%A6%E3%83%BC%E3%82%B6%E7%99%BB%E9%8C%B2%E3%83%BB%E8%AA%8D%E8%A8%BC01.JPG)
 
 1.  クライアント側でゲーム内ユーザの作成を開始し、サーバ側にもユーザ情報を登録(図-1～2)
 2.  作成されたユーザの情報を/app/peopleのPOSTリクエストでマーベラスコネクトへ登録(図-3)  
