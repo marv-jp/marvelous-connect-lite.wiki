@@ -358,7 +358,7 @@ SELECT * FROM application_user WHERE application_id = 'xxxxx' AND application_wo
 
 #### ②ゲーム内ユーザの認証
 
-![](/download/attachments/29827014/%E3%83%A6%E3%83%BC%E3%82%B6%E7%99%BB%E9%8C%B2%E3%83%BB%E8%AA%8D%E8%A8%BC02.JPG?version=1&modificationDate=1468216062292)
+![](wiki/images/%E3%83%A6%E3%83%BC%E3%82%B6%E7%99%BB%E9%8C%B2%E3%83%BB%E8%AA%8D%E8%A8%BC02.JPG)
 
 1.  クライアントに保存されているユーザIDとパスワードを使用し、/app/tokenのPOSTリクエスト(ユーザ認証API)を行う(図-1～2)
 2.  認証が成功した場合、レスポンスからトークンが取得できるのでサーバ側で検証を行う(図-4)
@@ -366,11 +366,11 @@ SELECT * FROM application_user WHERE application_id = 'xxxxx' AND application_wo
 
 #### ③パスワード取得失敗時など、再度アプリケーションユーザをマーベラスコネクトから取得する手順
 
-![](/download/attachments/29827014/%E3%83%A6%E3%83%BC%E3%82%B6%E7%99%BB%E9%8C%B2%E3%83%BB%E8%AA%8D%E8%A8%BC03.JPG?version=1&modificationDate=1468216157408)
+![](wiki/images/%E3%83%A6%E3%83%BC%E3%82%B6%E7%99%BB%E9%8C%B2%E3%83%BB%E8%AA%8D%E8%A8%BC03.JPG)
 
 #### ④認証後
 
-![](/download/attachments/29827014/%E3%83%A6%E3%83%BC%E3%82%B6%E7%99%BB%E9%8C%B2%E3%83%BB%E8%AA%8D%E8%A8%BC04.JPG?version=1&modificationDate=1468216189644)
+![](wiki/images/%E3%83%A6%E3%83%BC%E3%82%B6%E7%99%BB%E9%8C%B2%E3%83%BB%E8%AA%8D%E8%A8%BC04.JPG)
 
 * クライアントとサーバのデータのやり取り時にトークンを渡すようにする  
 
@@ -396,7 +396,7 @@ SELECT * FROM application_user WHERE application_id = 'xxxxx' AND application_wo
 
 #### <span>① ユーザとマーベラスコネクトの認証を行い、トークンを取得する</span>
 
-<span>![](/download/attachments/29827014/%E5%BC%95%E3%81%8D%E7%B6%99%E3%81%8E%E6%A9%9F%E8%83%BD01.JPG?version=1&modificationDate=1468217171447)  </span>
+<span>![](wiki/images/%E5%BC%95%E3%81%8D%E7%B6%99%E3%81%8E%E6%A9%9F%E8%83%BD01.JPG)  </span>
 
 1.  クライアント側でnonceを生成してください
 2.  ブラウザを呼び出してください
@@ -410,7 +410,7 @@ SELECT * FROM application_user WHERE application_id = 'xxxxx' AND application_wo
 
 #### <span>② トークンを使用し、アプリケーションユーザとマーベラスコネクトユーザを連携させる</span>
 
-![](/download/attachments/29827014/%E5%BC%95%E3%81%8D%E7%B6%99%E3%81%8E%E6%A9%9F%E8%83%BD02.JPG?version=1&modificationDate=1468217499986)
+![](wiki/images/%E5%BC%95%E3%81%8D%E7%B6%99%E3%81%8E%E6%A9%9F%E8%83%BD02.JPG)
 
 1.  <div class="first line-block">
         <div class="line">クライアントから送られてきたアクセストークン・IDトークン・nonceを使用してIDトークンの検証を行う</div>
@@ -426,7 +426,7 @@ SELECT * FROM application_user WHERE application_id = 'xxxxx' AND application_wo
 
 #### ② トークンを使用し、アプリケーションユーザを取得する
 
-![](/download/attachments/29827014/%E5%BC%95%E3%81%8D%E7%B6%99%E3%81%8E%E6%A9%9F%E8%83%BD03.JPG?version=1&modificationDate=1468218202872)
+![](wiki/images/%E5%BC%95%E3%81%8D%E7%B6%99%E3%81%8E%E6%A9%9F%E8%83%BD03.JPG)
 
 1.  クライアント側に、レスポンスから取得したアプリケーションユーザIDやパスワードを保存して 引き継いだ状態からゲームが始められるようにしてください
 
