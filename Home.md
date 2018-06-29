@@ -30,8 +30,9 @@ Marvelous Connect Lite は下記ディレクトリ構成となっています。
 ├── database
 │   ├── data
 │   ├── common_ng_word.sql
-│   ├── MISP_Developer_Event.sql
+│   ├── MISP_Event.sql
 │   ├── MISP_Session.sql
+│   ├── MISP_Trigger.sql
 │   └── MISPLite.sql
 ├── docs
 ├── features
@@ -43,7 +44,8 @@ Marvelous Connect Lite は下記ディレクトリ構成となっています。
 ├── public
 │   ├── index.php                  ← Zend Framework のフロントファイルです。Web リクエストを受け付けるために public ディレクトリをドキュメントルートとしてください。
 │   └── marvelous_resource
-└── tests
+├── tests
+└── vendor
 </pre>
 
 ソースの配置場所に指定はありません。ご利用の環境に応じて任意の場所に配置できます。  
@@ -103,12 +105,12 @@ Marvelous Connect Lite は Fluentd を利用したログ出力があります。
 
 <span>Marvelous Connect Lite の application.ini は、設定ディレクティブ「[production],[development : production] など」で環境別設定を行っていますので、記述場所を取り違えないようご注意ください。</span>
 
-|**application.ini(部分抜粋)**|
--------------------------------------------
-|log.access.file    = "作成した Fluentd のログディレクトリ/access.log"|
-|log.external.file  = "作成した Fluentd のログディレクトリ/external.log"|
-|log.internal.file  = "作成した Fluentd のログディレクトリ/internal.log"|
-|log.exception.file = "作成した Fluentd のログディレクトリ/exception.log"|
+| **application.ini(部分抜粋)** |
+| ------------------------------------------- |
+| log.access.file    = "作成した Fluentd のログディレクトリ/access.log" |
+| log.external.file  = "作成した Fluentd のログディレクトリ/external.log" |
+| log.internal.file  = "作成した Fluentd のログディレクトリ/internal.log" |
+| log.exception.file = "作成した Fluentd のログディレクトリ/exception.log" |
 
 ソース編は以上です。
 
@@ -126,8 +128,9 @@ Marvelous Connect Lite には下記の DDL と DML が同梱されており、�
 ファイル名               | 種類  | 用途                   
 --------------------------------------------------------------------------------------------------- | --- | ---------------------------------------------------------------------------------
 database/MISPLite.sql                   | DDL | Marvelous Connect Lite のコアテーブルを作成するための DDL です。               
-<span style="font-size: 13.3333px;line-height: 17.3333px;">database/</span>MISP_Developer_Event.sql | DDL | Marvelous Connect Lite の運用に必要な MySQL Event Scheduler です。     
+<span style="font-size: 13.3333px;line-height: 17.3333px;">database/</span>MISP_Event.sql | DDL | Marvelous Connect Lite の運用に必要な MySQL Event Scheduler です。     
 <span style="font-size: 13.3333px;line-height: 17.3333px;">database/</span>MISP_Session.sql         | DDL | ID 連携時の情報をセッションテーブルに保存するための DDL です。      
+<span style="font-size: 13.3333px;line-height: 17.3333px;">database/</span>MISP_Trigger.sql         | DDL | PK がオートインクリメント、かつ、物理削除を行うテーブルにて、mysqld 再起動時も支障がないようにするためのトリガーです。      
 <span style="font-size: 13.3333px;line-height: 17.3333px;">database/</span>common_ng_word.sql       | DDL | NG ワード API が利用する NG ワードデータテーブルのための DDL です。                   
 <span style="font-size: 13.3333px;line-height: 17.3333px;">database/</span>data/master.sql          | DML | Marvelous Connect Lite のマスタデータを投入する DML です。アプリケーション情報や ID 連携プラットフォーム情報などが含まれています。
 <span style="font-size: 13.3333px;line-height: 17.3333px;">database/</span>data/test.sql            | DML | テストデータを投入する DML です。商用環境に適用しないよう注意してください。 
@@ -140,9 +143,10 @@ database/MISPLite.sql                   | DDL | Marvelous Connect Lite のコア
 2.  DDL 実行  
 
     1.  MISPLite.sql
-    2.  MISP_Session.sql
-    3.  MISP_Developer_Event.sql
-    4.  common_ng_word.sql
+    2.  MISP_Trigger.sql
+    3.  MISP_Session.sql
+    4.  MISP_Event.sql
+    5.  common_ng_word.sql
 
 3.  DML 実行  
 
@@ -164,7 +168,7 @@ database/MISPLite.sql                   | DDL | Marvelous Connect Lite のコア
 2.  Marvelous Connect Lite 用のDBを作成する
 
     <pre>
-    mysql> CREATE DATABASE misp;
+    mysql> CREATE DATABASE misp_lite;
     </pre>
 
 #### DDL 実行
@@ -185,7 +189,7 @@ database/MISPLite.sql                   | DDL | Marvelous Connect Lite のコア
 3.  作成した DB に use する
 
     <pre>
-    mysql> USE misp;
+    mysql> USE misp_lite;
     </pre>
 
 4.  DDL 実行
@@ -195,19 +199,25 @@ database/MISPLite.sql                   | DDL | Marvelous Connect Lite のコア
         mysql> SOURCE MISPLite.sql
         </pre>
 
-    2.  MISP_Session.sql
+    2.  MISP_Trigger.sql
+
+        <pre>
+        mysql> SOURCE MISP_Trigger.sql
+        </pre>
+
+    3.  MISP_Session.sql
 
         <pre>
         mysql> SOURCE MISP_Session.sql
         </pre>
 
-    3.  MISP_Developer_Event.sql
+    4.  MISP_Event.sql
 
         <pre>
-        mysql> SOURCE MISP_Developer_Event.sql
+        mysql> SOURCE MISP_Event.sql
         </pre>
 
-    4.  common_ng_word.sql
+    5.  common_ng_word.sql
 
         <pre>
         mysql> SOURCE common_ng_word.sql
@@ -232,7 +242,7 @@ database/MISPLite.sql                   | DDL | Marvelous Connect Lite のコア
 3.  作成した DB に use する
 
     <pre>
-    mysql> USE misp;
+    mysql> USE misp_lite;
     </pre>
 
 4.  DML 実行
@@ -255,22 +265,36 @@ MySQL の SHOW TABLES コマンドを実行し、下記のテーブル状態で�
 
 <pre>
 mysql> SHOW TABLES;
-+------------------------------------+
-| Tables_in_misp                     |
-+------------------------------------+
-| application                        |
-| application_redirect_uri           |
-| application_user                   |
-| application_user_platform_relation |
-| common_ng_word                     |
-| developer                          |
-| platform                           |
-| platform_user                      |
-| session                            |
-| user                               |
-| user_platform_application_relation |
-+------------------------------------+
-11 rows in set (0.00 sec)
++-----------------------------------------------+
+| Tables_in_misp_lite                           |
++-----------------------------------------------+
+| application                                   |
+| application_redirect_uri                      |
+| application_user                              |
+| application_user_currency                     |
+| application_user_currency_payment_item        |
+| application_user_payment                      |
+| application_user_payment_cancel_log           |
+| application_user_payment_id                   |
+| application_user_payment_item                 |
+| application_user_payment_item_id              |
+| application_user_platform_relation            |
+| application_user_target_currency_payment_item |
+| application_user_target_product_payment_item  |
+| common_ng_word                                |
+| developer                                     |
+| payment_device                                |
+| payment_platform                              |
+| payment_rating                                |
+| platform                                      |
+| platform_product                              |
+| platform_product_item                         |
+| platform_user                                 |
+| session                                       |
+| user                                          |
+| user_platform_application_relation            |
++-----------------------------------------------+
+25 rows in set (0.00 sec)
 </pre>
 
 #### Marvelous Connect Lite の DB 接続設定
@@ -291,13 +315,13 @@ Marvelous Connect Lite の application.ini は、設定ディレクティブ「[
 ; DB接続情報(複数DB用に"mainDb"など中カテゴリを用意)|-
 db.mainDb.adapterNamespace = "Common_Db_Adapter"|-
 db.mainDb.type     = "pdo_mysql"|-
-db.mainDb.dbname   = "misp"|作成した DB 名を記述してください
+db.mainDb.dbname   = "misp_lite"|作成した DB 名を記述してください
 db.mainDb.host     = "127.0.0.1"|DB 環境に応じた MySQL のホストを記述してください
 db.mainDb.port     = "3306"|DB 環境に応じた MySQL の接続ポート番号を記述してください
 db.mainDb.charset  = "UTF8"|-
 db.subDb.adapterNamespace = "Common_Db_Adapter"|-
 db.subDb.type     = "pdo_mysql"|-
-db.subDb.dbname   = "misp"|サブDB、いわゆるスレーブDBの設定です。スレーブDBが存在しない場合はメインDBの設定を記述してください。
+db.subDb.dbname   = "misp_lite"|サブDB、いわゆるスレーブDBの設定です。スレーブDBが存在しない場合はメインDBの設定を記述してください。
 db.subDb.host     = "127.0.0.1"|-
 db.subDb.port     = "3306"|-
 db.subDb.charset  = "UTF8"|-
@@ -475,14 +499,14 @@ Authorization Request の **redirect_uri** パラメータ
 
 ##### パラメータ
 
-            パラメータ        | セットされる情報         
-            ------------ | -------------------------------------
-            access_token | マーベラスコネクトユーザのアクセストークン文字列             
-            token_type   | Access Token の種類 “bearer” 固定         
-            id_token     | マーベラスコネクトユーザのIDトークン文字列               
-            expires_in   | アクセストークンが失効するまでの時間(秒)                
-            state        | Authorization Request で設定したstateパラメータ
-            platform_id  | 連携したプラットフォームID   
+パラメータ    | セットされる情報         
+------------ | -------------------------------------
+access_token | マーベラスコネクトユーザのアクセストークン文字列             
+token_type   | Access Token の種類 “bearer” 固定         
+id_token     | マーベラスコネクトユーザのIDトークン文字列               
+expires_in   | アクセストークンが失効するまでの時間(秒)                
+state        | Authorization Request で設定したstateパラメータ
+platform_id  | 連携したプラットフォームID   
 
 ##### 参考例
 
@@ -495,6 +519,57 @@ Authorization Request の **redirect_uri** パラメータ
  &state=af0ifjsldkj
  &platform_id=00001
 </pre>
+
+仮想通貨機能
+------
+
+### 使用するAPIメソッド概要
+
+| **対象API** | **HTTPメソッド** | **内容** | **備考** |
+| --- | --- | --- | --- |
+| /app/payment | GET | 残高情報を取得する。存在する場合、決済処理中の情報も取得する | このAPIはいつコールしても問題ない |
+| /app/payment | POST | 決済処理の開始処理 | 同時に行える仮想通貨処理は一つだけ |
+| /app/payment | PUT | 開始されている決済処理を実施する | 前提として、POSTリクエストのあとに実施する |
+| /app/payment | DELETE | 決済情報を削除する | 通常は、決済処理が完了してから実施する。決済処理が完了していない場合でもその決済処理を削除することができる |
+
+### 実装手順
+
+#### ①共通処理
+
+##### 前提
+
+- 共通処理は、仮想通貨残高をクライアントで表示する前に行われることが期待される
+  - 共通処理を行う前は、処理中の決済が中断されて残っている可能性があるため、
+正しい残高を表示できない場合がある
+- 共通処理は、無償通貨獲得処理・消費処理の前に行われる
+  - 共通処理を行う前に各処理を開始すると、基本的には前回の決済処理が残っているため
+409エラーとなる
+
+##### 手順
+
+![](wiki/images/misp-lite_payment_common.png)
+
+
+
+#### ②無償通貨獲得処理
+
+##### 前提
+
+- 無償通貨獲得処理の前に共通処理が行われていること
+
+##### 手順
+
+![](wiki/images/misp_payment_bonus.png)
+
+#### ③消費処理
+
+##### 前提
+
+- 消費処理の前に共通処理が行われていること
+
+##### 手順
+
+![](wiki/images/misp_payment_payment.png)
 
 運用マニュアル
 =======
@@ -510,7 +585,7 @@ Authorization Request の結果を返却するURLを追加する場合、DBに�
 
     * 新規アプリケーション(application_id=00000)に、<span style="font-size: 10.0pt;line-height: 13.0pt;">リダイレクトURL「</span><span class="nolink">http://misp.jp/test/callback</span>」を追加する場合  
 
-        * <span style="font-size: 10.0pt;line-height: 13.0pt;">対象DB：misp  </span><span style="font-size: 10.0pt;line-height: 13.0pt;"> </span>
+        * <span style="font-size: 10.0pt;line-height: 13.0pt;">対象DB：misp_lite  </span><span style="font-size: 10.0pt;line-height: 13.0pt;"> </span>
 
             <pre>
             INSERT INTO application_redirect_uri (application_id, redirect_uri, created_date, updated_date, deleted_date) VALUES ('00000', 'http://misp.jp/test/callback', now(), now(), null);
@@ -528,7 +603,7 @@ NGワードAPIを使用する場合、禁止としたい単語をDBに追加す�
 
     * 「marvelous」という単語をNGワードにする場合(<span style="color: rgb(255,0,0);">投入単語は**全角大文字**</span>にする必要があります。例：<span>「marvelous」→「**<span style="color: rgb(255,0,0);">ＭＡＲＶＥＬＯＵＳ</span>**」</span>)  
 
-        * <span>対象DB：misp</span>
+        * <span>対象DB：misp_lite</span>
 
             <pre>
             INSERT INTO common_ng_word (`ng_word`, `created_date`, `updated_date`) values ( 'ＭＡＲＶＥＬＯＵＳ', now(), now() );
@@ -536,7 +611,7 @@ NGワードAPIを使用する場合、禁止としたい単語をDBに追加す�
 
     * 「marvelous」という単語を特定のアプリケーション(<span>application_id=00000)</span>でのみNGワードにする場合<span>(</span><span style="color: rgb(255,0,0);">投入単語は**全角大文字**</span><span>にする必要があります。例：</span><span>「marvelous」→「**<span style="color: rgb(255,0,0);">ＭＡＲＶＥＬＯＵＳ</span>**」</span><span>)</span>  
 
-        * <span>対象DB：misp</span>
+        * <span>対象DB：misp_lite</span>
 
             <pre>
             INSERT INTO common_ng_word (`application_id`, `ng_word`, `created_date`, `updated_date`) values ('00000', 'ＭＡＲＶＥＬＯＵＳ', now(), now() );
@@ -554,7 +629,7 @@ Marvelous Connect Lite で使用するOpenIDプロバイダを追加する場合
 
         * <span>レコード追加</span>  
 
-            * <span>対象DB：misp</span>
+            * <span>対象DB：misp_lite</span>
 
                 <pre>
                 INSERT INTO platform (platform_id, platform_name, platform_domain, platform_type, sort_order, created_date, updated_date, deleted_date) VALUES ('MarvelousMembers', 'MarvelousID', 'marv-m.jp', '0', '10', now(), now(), null);
@@ -678,6 +753,8 @@ Marvelous Connect Lite が依存している外部ライブラリについて記
 |\#|ライブラリ名|ベンダー                                                        |ライセンス                                                                 |Marvelous Connect Lite 内のソースパス                |              用途                         |          リンク                                               |
 |---|------------|----------------------------------------------------------------|---------------------------------------------------------------------------|-----------------------------------------------------|------------------------------------------|---------------------------------------------------------------|
 |1 |    MZCL    |[Marvelous Inc.](http://marv.jp/)                               |MIT                                                                        |application/common application/models                |       ZF1 の拡張・共通機能ライブラリ      | -                                                             |
-|2 | HybridAuth |[Mohamed Mrassi](http://hybridauth.sourceforge.net/contact.html)|[MIT + GPLv3](http://hybridauth.sourceforge.net/licenses.html)             |application/misp/hybridauth                          |           ID連携ライブラリ                |              http://hybridauth.sourceforge.net/               |
-|3 | PHP Akita  |[ritou](https://github.com/ritou)                               |[MIT](https://github.com/ritou/php-Akita_OpenIDConnect/blob/master/LICENSE)|application/misp/Akita application/misp/OpenIDConnect| OpenID Connect IDトークンの生成や検証など |       https://github.com/ritou/php-Akita_OpenIDConnect        |
-|4 | OAuth.php  |記載無し                                                        |Apache License 2.0                                                         |application/misp/OAuth                               |       OAuthシグネチャ作成・検証など       | https://code.google.com/archive/p/oauth/source/default/source |
+| 2 | HybridAuth | Mohamed Mrassi | [MIT + GPLv3](https://hybridauth.github.io/hybridauth/licenses.html) | application/misp/hybridauth | ID連携ライブラリ | [https://hybridauth.github.io/hybridauth/](https://hybridauth.github.io/hybridauth/) |
+| 3 | PHP Akita | [Ryo Ito](https://github.com/ritou) | [MIT](https://github.com/ritou/php-Akita_OpenIDConnect/blob/master/LICENSE) | application/misp/Akita application/misp/OpenIDConnect | OpenID Connect IDトークンの生成や検証など | [https://github.com/ritou/php-Akita\_OpenIDConnect](https://github.com/ritou/php-Akita_OpenIDConnect) |
+| 4 | OAuth.php | 記載なし | Apache License 2.0 | application/misp/OAuth | OAuthシグネチャ作成・検証など | [https://code.google.com/archive/p/oauth/source/default/source](https://code.google.com/archive/p/oauth/source/default/source) |
+| 5 | Composer | [Nils Adermann](http://naderman.de/)  [Jordi Boggiano](http://nelm.io/jordi) | [MIT](https://github.com/composer/composer/blob/master/LICENSE) | vendor/autoload.php vendor/composer | JSON Schema for PHP のautoload | [https://getcomposer.org/](https://getcomposer.org/) |
+| 6 | JSON Schema for PHP | [Justin Rainbow](https://github.com/justinrainbow) | [MIT](https://github.com/justinrainbow/json-schema/blob/master/LICENSE) | vendor/justinrainbow/json-schema | JSONスキーマ検証 | [https://github.com/justinrainbow/json-schema](https://github.com/justinrainbow/json-schema) |
